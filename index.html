@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AR Circuit Learning — Learn Basic Electronic Circuit Assembly Step by Step for beginner university students.">
+  <title>AR Circuit Learning | Basic Electronic Circuit Assembly</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='14' font-weight='bold' fill='white'%3EAR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Official A-Frame 1.5.0 (primary jsDelivr + unpkg fallback) and MindAR.js 1.2.5 CDN Loader -->
+  <script>
+    (function () {
+      var AFRAME_PRIMARY = "https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-master.min.js";
+      var AFRAME_FALLBACK = "https://unpkg.com/aframe@1.5.0/dist/aframe-master.min.js";
+      var MINDAR_SRC = "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js";
+
+      var loaderState = {
+        aframeSource: null,
+        aframeLoaded: false,
+        aframeFailed: false,
+        mindarLoaded: false,
+        mindarFailed: false,
+        loading: true
+      };
+      window.__AR_LOADER__ = loaderState;
+
+      var fallbackTried = false;
+      var mindarRequested = false;
+
+      function loadScript(src, onLoad, onError) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.async = false;
+        script.onload = onLoad;
+        script.onerror = onError;
+        document.head.appendChild(script);
+      }
+
+      function finishLoading(eventName) {
+        loaderState.loading = false;
+        document.dispatchEvent(new CustomEvent(eventName, { detail: loaderState }));
+      }
+
+      function loadMindAR() {
+        if (mindarRequested || typeof window.AFRAME === "undefined") {
+          return;
+        }
+        mindarRequested = true;
+        loadScript(
+          MINDAR_SRC,
+          function () {
+            loaderState.mindarLoaded = Boolean(
+              window.AFRAME && window.AFRAME.systems && window.AFRAME.systems["mindar-image-system"]
+            );
+            loaderState.mindarFailed = !loaderState.mindarLoaded;
+            finishLoading(loaderState.mindarLoaded ? "ar-libraries-ready" : "ar-libraries-error");
+          },
+          function () {
+            loaderState.mindarFailed = true;
+            finishLoading("ar-libraries-error");
+          }
+        );
+      }
+
+      function tryFallbackAFrame() {
+        if (typeof window.AFRAME !== "undefined") {
+          loaderState.aframeLoaded = true;
+          loadMindAR();
+          return;
+        }
+        if (fallbackTried) {
+          loaderState.aframeFailed = true;
+          finishLoading("ar-libraries-error");
+          return;
+        }
+        fallbackTried = true;
+        loadScript(
+          AFRAME_FALLBACK,
+          function () {
+            if (typeof window.AFRAME !== "undefined") {
+              loaderState.aframeSource = "fallback";
+              loaderState.aframeLoaded = true;
+              loadMindAR();
+            } else {
+              loaderState.aframeFailed = true;
+              finishLoading("ar-libraries-error");
+            }
+          },
+          function () {
+            loaderState.aframeFailed = true;
+            finishLoading("ar-libraries-error");
+          }
+        );
+      }
+
+      // Avoid loading A-Frame twice if already present
+      if (typeof window.AFRAME !== "undefined") {
+        loaderState.aframeSource = "existing";
+        loaderState.aframeLoaded = true;
+        loadMindAR();
+        return;
+      }
+
+      loadScript(
+        AFRAME_PRIMARY,
+        function () {
+          if (typeof window.AFRAME !== "undefined") {
+            loaderState.aframeSource = "primary";
+            loaderState.aframeLoaded = true;
+            loadMindAR();
+          } else {
+            tryFallbackAFrame();
+          }
+        },
+        tryFallbackAFrame
+      );
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">AR</span>
+        <div>
+          <h1 class="site-title">AR Circuit Learning</h1>
+          <p class="site-subtitle">Learn Basic Electronic Circuit Assembly Step by Step.</p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#mode-section" class="nav-link">Modes</a>
+        <a href="#progress-section" class="nav-link">Progress</a>
+        <a href="#workspace-area" class="nav-link">Tutorial</a>
+        <a href="#instructions-section" class="nav-link">Instructions</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- 1. Project Introduction & Primary Action -->
+    <section class="card intro-section" aria-labelledby="intro-heading">
+      <div class="intro-content">
+        <span class="phase-tag">Beginner Circuit Module • Safe Low-Voltage DC</span>
+        <h2 id="intro-heading">Build Your First LED Circuit</h2>
+        <p class="intro-text">
+          Welcome to <strong>AR Circuit Learning</strong>. This step-by-step guide helps beginner
+          university students learn how to identify basic electronic components and safely assemble
+          a simple LED circuit on a breadboard.
+        </p>
+        <div class="intro-actions">
+          <button type="button" id="start-btn" class="btn btn-primary">
+            Start Learning
+          </button>
+          <button type="button" id="reset-top-btn" class="btn btn-secondary">
+            Reset Learning
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1b. Learning Mode Selection (AR vs 2D Video Tutorial) -->
+    <section id="mode-section" class="card mode-section" aria-labelledby="mode-heading">
+      <div class="section-header-row">
+        <h2 id="mode-heading">Choose Your Learning Mode</h2>
+        <span id="active-mode-badge" class="lesson-badge">Mode: Augmented Reality</span>
+      </div>
+      <p class="mode-intro">
+        Both learning modes teach the exact same six circuit assembly lessons. Select a mode below to begin or switch at any time—your progress in each mode is saved separately.
+      </p>
+      <div class="mode-grid" role="group" aria-label="Learning mode selection">
+        <button type="button" id="mode-ar-btn" class="mode-card is-active" aria-pressed="true">
+          <span class="mode-card-tag">Mode A</span>
+          <strong class="mode-card-title">Augmented Reality Learning</strong>
+          <span class="mode-card-desc">
+            Point your camera at the printed circuit marker to view interactive 3D overlays and step-by-step placement guidance.
+          </span>
+        </button>
+        <button type="button" id="mode-2d-btn" class="mode-card" aria-pressed="false">
+          <span class="mode-card-tag">Mode B</span>
+          <strong class="mode-card-title">2D Video Learning</strong>
+          <span class="mode-card-desc">
+            Watch the animated 2D visual tutorial with timeline playback, captions, and step-by-step circuit diagrams.
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Learning Progress Indicator & Six Learning Steps -->
+    <section id="progress-section" class="card progress-section" aria-labelledby="progress-heading">
+      <div class="progress-header">
+        <div>
+          <h2 id="progress-heading">Learning Progress</h2>
+          <p id="progress-status-text" class="progress-status" aria-live="polite">
+            Ready to begin — 0 of 6 lessons completed
+          </p>
+        </div>
+        <span id="progress-percent" class="progress-percent" aria-hidden="true">0%</span>
+      </div>
+
+      <div
+        id="progress-bar-track"
+        class="progress-bar-track"
+        role="progressbar"
+        aria-label="Circuit learning progress"
+        aria-valuemin="0"
+        aria-valuemax="6"
+        aria-valuenow="0"
+      >
+        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+      </div>
+
+      <h3 class="steps-heading">Six Learning Steps</h3>
+      <ol id="steps-list" class="steps-list" aria-label="Learning steps">
+        <!-- Populated dynamically by js/app.js from js/lessons.js -->
+      </ol>
+    </section>
+
+    <!-- Main Workspace: AR or 2D Video Area + Instructions Side-by-Side on Desktop, Stacked on Mobile -->
+    <div id="workspace-area" class="workspace-grid">
+      <!-- 3. AR Learning Area (MindAR.js + A-Frame Integration) -->
+      <section id="ar-section" class="card ar-section" aria-labelledby="ar-heading">
+        <div class="section-header-row">
+          <h2 id="ar-heading">AR Camera Experience</h2>
+          <span class="status-pill" id="ar-status-pill">Camera off</span>
+        </div>
+
+        <p class="ar-description">
+          Point your smartphone camera at the circuit learning marker to view interactive instructions.
+        </p>
+
+        <!-- AR Camera Controls & Live Tracking Status -->
+        <div class="ar-controls">
+          <button type="button" id="start-ar-btn" class="btn btn-primary">
+            Start AR Camera
+          </button>
+          <button type="button" id="stop-ar-btn" class="btn btn-outline" hidden>
+            Stop Camera
+          </button>
+        </div>
+
+        <div class="ar-tracking-bar" aria-live="polite">
+          <span class="ar-tracking-label">Tracking status:</span>
+          <span id="ar-tracking-status" class="ar-tracking-value is-idle">Camera not started</span>
+        </div>
+
+        <!-- Progressive 7-Stage AR Assembly Guide & Polarity Check -->
+        <div id="ar-assembly-bar" class="ar-assembly-bar" aria-label="AR progressive assembly steps">
+          <div class="ar-assembly-header">
+            <span class="ar-assembly-title">AR Assembly Guide:</span>
+            <span id="ar-stage-label" class="ar-stage-label">Overview (All Parts)</span>
+          </div>
+          <div id="ar-stage-pills" class="ar-stage-pills" role="group" aria-label="7 assembly stages">
+            <button type="button" class="ar-stage-pill" data-stage="1" title="1. Identify breadboard">1</button>
+            <button type="button" class="ar-stage-pill" data-stage="2" title="2. Identify LED terminals">2</button>
+            <button type="button" class="ar-stage-pill" data-stage="3" title="3. Identify resistor">3</button>
+            <button type="button" class="ar-stage-pill" data-stage="4" title="4. Place LED correctly">4</button>
+            <button type="button" class="ar-stage-pill" data-stage="5" title="5. Connect resistor in series">5</button>
+            <button type="button" class="ar-stage-pill" data-stage="6" title="6. Connect low-voltage supply">6</button>
+            <button type="button" class="ar-stage-pill" data-stage="7" title="7. Completed circuit">7</button>
+          </div>
+          <div class="ar-interactive-actions">
+            <button type="button" id="ar-polarity-toggle" class="btn btn-outline btn-sm" aria-pressed="false">
+              Test Reversed LED
+            </button>
+            <span id="ar-feedback-note" class="ar-feedback-note" aria-live="polite">
+              Polarity: Correct (+ Anode to positive path)
+            </span>
+          </div>
+        </div>
+
+        <div id="ar-error-box" class="callout callout-danger ar-error-box" role="alert" hidden>
+          <h3>Camera Notice</h3>
+          <p id="ar-error-text"></p>
+        </div>
+
+        <!-- AR Viewport Container: bounds both placeholder and embedded A-Frame/MindAR scene -->
+        <div id="ar-viewport" class="ar-viewport" role="region" aria-label="AR camera viewport">
+          <div id="ar-placeholder" class="ar-placeholder">
+            <div class="ar-reticle" aria-hidden="true">
+              <span class="corner top-left"></span>
+              <span class="corner top-right"></span>
+              <span class="corner bottom-left"></span>
+              <span class="corner bottom-right"></span>
+              <svg class="ar-icon" viewBox="0 0 64 64" width="56" height="56" focusable="false">
+                <rect x="10" y="16" width="44" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"></rect>
+                <circle cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
+                <path d="M22 16l3-5h14l3 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <p class="ar-placeholder-title">Ready for AR Marker Tracking</p>
+            <p id="ar-lesson-hint" class="ar-placeholder-subtitle">
+              Click <strong>Start AR Camera</strong> to open your camera and scan the printed circuit marker.
+            </p>
+            <div class="ar-tech-note">
+              Powered by <strong>MindAR.js</strong> + <strong>A-Frame</strong> (Requires HTTPS or localhost)
+            </div>
+          </div>
+
+          <!-- Embedded MindAR + A-Frame Scene Template: mounted only after A-Frame & MindAR finish loading -->
+          <template id="ar-scene-template">
+            <a-scene
+              id="ar-scene"
+              class="ar-scene is-hidden"
+              mindar-image="imageTargetSrc: assets/markers/targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
+              embedded
+              color-space="sRGB"
+              renderer="colorManagement: true, physicallyCorrectLights: true, alpha: true"
+              vr-mode-ui="enabled: false"
+              device-orientation-permission-ui="enabled: false"
+            >
+              <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+              <!-- Lighting for 3D A-Frame primitives -->
+              <a-entity light="type: ambient; color: #ffffff; intensity: 0.9"></a-entity>
+              <a-entity light="type: directional; color: #ffffff; intensity: 0.8" position="0.5 1 1"></a-entity>
+
+              <!-- Target Index 0: Compiled Circuit Learning Marker -->
+              <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
+                <!-- Anchored AR Instructional Panel -->
+                <a-entity id="ar-panel-group" position="0 0.48 0.08">
+                  <a-plane width="1.18" height="0.36" color="#2563eb" position="0 0 -0.005"></a-plane>
+                  <a-plane width="1.14" height="0.32" color="#0f172a" opacity="0.94" position="0 0 0"></a-plane>
+                  <a-text
+                    id="ar-panel-title"
+                    value="Welcome to AR Circuit Learning"
+                    color="#ffffff"
+                    align="center"
+                    width="1.05"
+                    wrap-count="32"
+                    position="0 0.075 0.01"
+                  ></a-text>
+                  <a-text
+                    id="ar-panel-subtitle"
+                    value="Identify the electronic components."
+                    color="#93c5fd"
+                    align="center"
+                    width="0.98"
+                    wrap-count="38"
+                    position="0 -0.055 0.01"
+                  ></a-text>
+                </a-entity>
+
+                <!-- 3D Primitive 1: Breadboard (Terminal rows + Power rails + Connection guidance) -->
+                <a-entity id="ar-model-breadboard" position="0 -0.08 0.03">
+                  <a-box width="0.58" height="0.28" depth="0.03" color="#f8fafc"></a-box>
+                  <!-- Top (+) and Bottom (-) Power Rails (horizontal connections) -->
+                  <a-box position="0 0.112 0.017" width="0.50" height="0.014" depth="0.004" color="#dc2626"></a-box>
+                  <a-text value="+ Rail" position="-0.255 0.112 0.022" align="center" color="#dc2626" width="0.52"></a-text>
+                  <a-box position="0 -0.112 0.017" width="0.50" height="0.014" depth="0.004" color="#2563eb"></a-box>
+                  <a-text value="- Rail" position="-0.255 -0.112 0.022" align="center" color="#2563eb" width="0.52"></a-text>
+
+                  <!-- Rail Highlights for Power Connection Steps -->
+                  <a-box id="ar-bb-rail-plus-highlight" visible="false" position="0 0.112 0.02" width="0.50" height="0.024" depth="0.004" color="#f87171" opacity="0.65"></a-box>
+                  <a-box id="ar-bb-rail-minus-highlight" visible="false" position="0 -0.112 0.02" width="0.50" height="0.024" depth="0.004" color="#60a5fa" opacity="0.65"></a-box>
+
+                  <!-- Center Isolation Gap -->
+                  <a-box position="0 0 0.016" width="0.54" height="0.024" depth="0.004" color="#cbd5e1"></a-box>
+
+                  <!-- Terminal Row Strips (Each vertical 5-hole strip A-E or F-J is connected) -->
+                  <a-box position="-0.18 0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+                  <a-box position="-0.06 0.052 0.016" width="0.022" height="0.064" depth="0.003" color="#334155"></a-box>
+                  <a-box position="0.06 0.052 0.016" width="0.022" height="0.064" depth="0.003" color="#334155"></a-box>
+                  <a-box position="0.18 0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+                  <a-box position="-0.18 -0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+                  <a-box position="-0.06 -0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+                  <a-box position="0.06 -0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+                  <a-box position="0.18 -0.052 0.016" width="0.018" height="0.064" depth="0.003" color="#475569"></a-box>
+
+                  <!-- Highlighted Assembly Rows: Row 10 (Shared Resistor + LED Anode) and Row 12 (LED Cathode) -->
+                  <a-entity id="ar-bb-row10-highlight" visible="false" position="-0.06 0.052 0.02">
+                    <a-box width="0.034" height="0.072" depth="0.004" color="#f59e0b" opacity="0.7"></a-box>
+                    <a-text value="Row 10" position="0 -0.048 0.006" align="center" color="#92400e" width="0.48"></a-text>
+                  </a-entity>
+                  <a-entity id="ar-bb-row12-highlight" visible="false" position="0.06 0.052 0.02">
+                    <a-box width="0.034" height="0.072" depth="0.004" color="#10b981" opacity="0.7"></a-box>
+                    <a-text value="Row 12" position="0 -0.048 0.006" align="center" color="#065f46" width="0.48"></a-text>
+                  </a-entity>
+
+                  <!-- Breadboard Connection Rule Callout -->
+                  <a-entity id="ar-breadboard-note" visible="false" position="0 -0.255 0.02">
+                    <a-plane width="0.78" height="0.07" color="#1e293b" opacity="0.92"></a-plane>
+                    <a-text value="Rows A-E connect vertically | Rails run horizontally" position="0 0 0.005" align="center" color="#e2e8f0" width="0.74"></a-text>
+                  </a-entity>
+
+                  <!-- Breadboard 3D Label -->
+                  <a-plane position="0 -0.185 0.02" width="0.34" height="0.07" color="#0f172a" opacity="0.9"></a-plane>
+                  <a-text value="Breadboard" position="0 -0.185 0.025" align="center" color="#ffffff" width="0.85"></a-text>
+                </a-entity>
+
+                <!-- 3D Primitive 2: Resistor (Ceramic body, 220 Ohm bands, leads, series guide) -->
+                <a-entity id="ar-model-resistor" position="-0.15 0.07 0.08">
+                  <a-cylinder radius="0.022" height="0.14" rotation="0 0 90" color="#fde68a"></a-cylinder>
+                  <a-cylinder position="-0.035 0 0" radius="0.0235" height="0.014" rotation="0 0 90" color="#dc2626"></a-cylinder>
+                  <a-cylinder position="-0.012 0 0" radius="0.0235" height="0.014" rotation="0 0 90" color="#dc2626"></a-cylinder>
+                  <a-cylinder position="0.012 0 0" radius="0.0235" height="0.014" rotation="0 0 90" color="#78350f"></a-cylinder>
+                  <a-cylinder position="0.038 0 0" radius="0.0235" height="0.012" rotation="0 0 90" color="#d97706"></a-cylinder>
+                  <a-cylinder position="-0.10 0 0" radius="0.005" height="0.07" rotation="0 0 90" color="#94a3b8"></a-cylinder>
+                  <a-cylinder position="0.10 0 0" radius="0.005" height="0.07" rotation="0 0 90" color="#94a3b8"></a-cylinder>
+                  <!-- Series Current-Limiting Cue (Visible in Lesson 3 / Stage 3 & 5) -->
+                  <a-entity id="ar-resistor-guide" visible="false">
+                    <a-sphere
+                      position="-0.11 0 0.025"
+                      radius="0.012"
+                      color="#f59e0b"
+                      animation="property: position; from: -0.11 0 0.025; to: 0.11 0 0.025; dur: 1500; loop: true; easing: linear"
+                    ></a-sphere>
+                    <a-plane position="0 0.155 0.01" width="0.54" height="0.07" color="#78350f" opacity="0.94"></a-plane>
+                    <a-text value="220 Ohm Series (Limits Current)" position="0 0.155 0.015" align="center" color="#fef3c7" width="0.72"></a-text>
+                  </a-entity>
+                  <!-- Resistor 3D Label -->
+                  <a-plane position="0 0.085 0.01" width="0.28" height="0.07" color="#92400e" opacity="0.92"></a-plane>
+                  <a-text value="220 Ohm Resistor" position="0 0.085 0.015" align="center" color="#ffffff" width="0.76"></a-text>
+                </a-entity>
+
+                <!-- 3D Primitive 3: LED (Dome, glow halo, rim, flat cathode edge, Anode/Cathode legs) -->
+                <a-entity id="ar-model-led" position="0.16 0.08 0.08">
+                  <!-- Soft Glow Halo (active only when circuit is complete & polarity is correct) -->
+                  <a-sphere
+                    id="ar-led-glow"
+                    visible="false"
+                    position="0 0.04 0"
+                    radius="0.07"
+                    color="#fb7185"
+                    opacity="0.45"
+                    animation="property: scale; from: 0.9 0.9 0.9; to: 1.25 1.25 1.25; dur: 1100; dir: alternate; loop: true; easing: easeInOutSine"
+                  ></a-sphere>
+                  <a-sphere id="ar-led-dome" position="0 0.045 0" radius="0.036" color="#ef4444" opacity="0.92"></a-sphere>
+                  <a-cylinder id="ar-led-body" position="0 0.02 0" radius="0.036" height="0.05" color="#ef4444" opacity="0.92"></a-cylinder>
+                  <a-cylinder id="ar-led-rim" position="0 -0.008 0" radius="0.042" height="0.012" color="#b91c1c"></a-cylinder>
+                  <!-- Flat Rim Edge Marker on Cathode (-) side -->
+                  <a-box id="ar-led-flat-edge" position="0.038 -0.008 0" width="0.012" height="0.014" depth="0.028" color="#0f172a"></a-box>
+                  <!-- Longer Anode (+) leg (left, blue terminal cap) & Shorter Cathode (-) leg (right, dark cap) -->
+                  <a-cylinder id="ar-led-anode-leg" position="-0.022 -0.06 0" radius="0.005" height="0.095" color="#60a5fa"></a-cylinder>
+                  <a-sphere position="-0.022 -0.108 0" radius="0.011" color="#2563eb"></a-sphere>
+                  <a-cylinder id="ar-led-cathode-leg" position="0.022 -0.042 0" radius="0.005" height="0.06" color="#94a3b8"></a-cylinder>
+                  <a-box position="0.022 -0.072 0" width="0.018" height="0.018" depth="0.018" color="#0f172a"></a-box>
+
+                  <!-- Animated Highlight Ring on Positive Anode (+) Terminal -->
+                  <a-ring
+                    id="ar-led-anode-highlight"
+                    visible="false"
+                    position="-0.022 -0.085 0.02"
+                    radius-inner="0.018"
+                    radius-outer="0.028"
+                    color="#3b82f6"
+                    animation="property: scale; from: 0.85 0.85 0.85; to: 1.35 1.35 1.35; dur: 900; dir: alternate; loop: true; easing: easeInOutSine"
+                  ></a-ring>
+
+                  <!-- Terminal Callouts (+ Anode Long / - Cathode Short) -->
+                  <a-entity id="ar-led-anode-cue" visible="false" position="-0.155 -0.075 0.02">
+                    <a-plane width="0.21" height="0.065" color="#1d4ed8" opacity="0.94"></a-plane>
+                    <a-text value="+ Anode (Long)" position="0 0 0.005" align="center" color="#ffffff" width="0.56"></a-text>
+                  </a-entity>
+                  <a-entity id="ar-led-cathode-cue" visible="false" position="0.165 -0.055 0.02">
+                    <a-plane width="0.23" height="0.065" color="#0f172a" opacity="0.94"></a-plane>
+                    <a-text value="- Cathode (Short)" position="0 0 0.005" align="center" color="#fca5a5" width="0.56"></a-text>
+                  </a-entity>
+
+                  <!-- Polarity Orientation & Reversed Warning Banner (Lesson 2 / Stage 2 & Test Reversed) -->
+                  <a-entity id="ar-led-polarity-guide" visible="false" position="0 -0.175 0.02">
+                    <a-entity id="ar-led-correct-cue" visible="true">
+                      <a-plane width="0.56" height="0.068" color="#166534" opacity="0.94"></a-plane>
+                      <a-text value="Correct: Long (+) leg faces positive" position="0 0 0.005" align="center" color="#ffffff" width="0.72"></a-text>
+                    </a-entity>
+                    <a-entity id="ar-led-reverse-warning" visible="false">
+                      <a-plane width="0.60" height="0.072" color="#991b1b" opacity="0.96"></a-plane>
+                      <a-text value="Warning: Reversed LED stays OFF!" position="0 0 0.005" align="center" color="#fef2f2" width="0.74"></a-text>
+                    </a-entity>
+                  </a-entity>
+
+                  <!-- LED 3D Label -->
+                  <a-plane position="0 0.135 0.01" width="0.26" height="0.07" color="#b91c1c" opacity="0.92"></a-plane>
+                  <a-text value="LED (+ / -)" position="0 0.135 0.015" align="center" color="#ffffff" width="0.8"></a-text>
+                </a-entity>
+
+                <!-- 3D Primitive 4: Low-Voltage DC Power Source (Battery / DC Supply) -->
+                <a-entity id="ar-model-power" position="-0.44 -0.06 0.06">
+                  <a-box width="0.18" height="0.21" depth="0.06" color="#1e293b"></a-box>
+                  <a-box position="0 0 0.032" width="0.155" height="0.185" depth="0.006" color="#f8fafc"></a-box>
+                  <!-- Positive (+) Terminal Post & Label -->
+                  <a-cylinder position="-0.045 0.12 0.005" radius="0.014" height="0.036" color="#dc2626"></a-cylinder>
+                  <a-plane position="-0.045 -0.038 0.037" width="0.055" height="0.055" color="#dc2626"></a-plane>
+                  <a-text value="+" position="-0.045 -0.038 0.042" align="center" color="#ffffff" width="0.75"></a-text>
+                  <!-- Negative (-) Terminal Post & Label -->
+                  <a-cylinder position="0.045 0.12 0.005" radius="0.014" height="0.036" color="#0f172a"></a-cylinder>
+                  <a-plane position="0.045 -0.038 0.037" width="0.055" height="0.055" color="#0f172a"></a-plane>
+                  <a-text value="-" position="0.045 -0.038 0.042" align="center" color="#ffffff" width="0.75"></a-text>
+                  <!-- Voltage & Safety Badge -->
+                  <a-plane position="0 0.042 0.037" width="0.135" height="0.052" color="#1d4ed8"></a-plane>
+                  <a-text value="DC 3-5V" position="0 0.042 0.042" align="center" color="#ffffff" width="0.58"></a-text>
+                  <a-entity id="ar-power-safety-cue" visible="false" position="0 0.185 0.02">
+                    <a-plane width="0.38" height="0.06" color="#991b1b" opacity="0.94"></a-plane>
+                    <a-text value="Safe 3V-5V DC Only (No Mains)" position="0 0 0.005" align="center" color="#ffffff" width="0.62"></a-text>
+                  </a-entity>
+                  <!-- Power Supply 3D Label -->
+                  <a-plane position="0 -0.165 0.02" width="0.34" height="0.07" color="#0f172a" opacity="0.92"></a-plane>
+                  <a-text value="3V-5V DC Supply" position="0 -0.165 0.025" align="center" color="#ffffff" width="0.76"></a-text>
+                </a-entity>
+
+                <!-- 3D Primitive 5: Jumper Wires (Separate Red Positive & Black Negative) -->
+                <a-entity id="ar-model-wires" position="0.44 -0.06 0.06">
+                  <a-entity position="0 0.055 0">
+                    <a-cylinder position="-0.065 0.02 0" radius="0.008" height="0.08" rotation="0 0 -55" color="#dc2626"></a-cylinder>
+                    <a-cylinder position="0 0.042 0" radius="0.008" height="0.07" rotation="0 0 90" color="#dc2626"></a-cylinder>
+                    <a-cylinder position="0.065 0.02 0" radius="0.008" height="0.08" rotation="0 0 55" color="#dc2626"></a-cylinder>
+                    <a-cylinder position="-0.10 -0.015 0" radius="0.004" height="0.035" color="#cbd5e1"></a-cylinder>
+                    <a-cylinder position="0.10 -0.015 0" radius="0.004" height="0.035" color="#cbd5e1"></a-cylinder>
+                    <a-plane position="0 0.092 0.015" width="0.29" height="0.06" color="#b91c1c" opacity="0.92"></a-plane>
+                    <a-text value="+ Positive Wire" position="0 0.092 0.02" align="center" color="#ffffff" width="0.7"></a-text>
+                  </a-entity>
+                  <a-entity position="0 -0.07 0">
+                    <a-cylinder position="-0.065 0.02 0" radius="0.008" height="0.08" rotation="0 0 -55" color="#111827"></a-cylinder>
+                    <a-cylinder position="0 0.042 0" radius="0.008" height="0.07" rotation="0 0 90" color="#111827"></a-cylinder>
+                    <a-cylinder position="0.065 0.02 0" radius="0.008" height="0.08" rotation="0 0 55" color="#111827"></a-cylinder>
+                    <a-cylinder position="-0.10 -0.015 0" radius="0.004" height="0.035" color="#cbd5e1"></a-cylinder>
+                    <a-cylinder position="0.10 -0.015 0" radius="0.004" height="0.035" color="#cbd5e1"></a-cylinder>
+                    <a-plane position="0 -0.068 0.015" width="0.29" height="0.06" color="#111827" opacity="0.92"></a-plane>
+                    <a-text value="- Negative Wire" position="0 -0.068 0.02" align="center" color="#ffffff" width="0.7"></a-text>
+                  </a-entity>
+                </a-entity>
+
+                <!-- Routed Assembly Wires & Current Flow (Progressive Stages 5, 6, 7) -->
+                <a-entity id="ar-routed-wires" visible="false">
+                  <!-- Red + Wire routing from + Rail (-0.21, +0.032) to Power + (-0.485, +0.06) and Resistor input -->
+                  <a-entity id="ar-wire-plus-route" visible="false">
+                    <a-cylinder position="-0.34 0.045 0.06" radius="0.007" height="0.29" rotation="0 0 85" color="#dc2626"></a-cylinder>
+                    <a-cylinder position="-0.21 -0.002 0.058" radius="0.007" height="0.075" color="#dc2626"></a-cylinder>
+                    <a-plane position="-0.33 0.09 0.07" width="0.24" height="0.055" color="#b91c1c" opacity="0.92"></a-plane>
+                    <a-text value="+ Supply to + Rail" position="-0.33 0.09 0.075" align="center" color="#ffffff" width="0.56"></a-text>
+                  </a-entity>
+                  <!-- Black - Wire routing from Row 12 LED Cathode (+0.06, -0.028) down to - Rail (-0.192) & Power - (-0.395) -->
+                  <a-entity id="ar-wire-minus-route" visible="false">
+                    <a-cylinder position="0.06 -0.11 0.058" radius="0.007" height="0.165" color="#111827"></a-cylinder>
+                    <a-cylinder position="-0.17 -0.192 0.058" radius="0.007" height="0.46" rotation="0 0 90" color="#111827"></a-cylinder>
+                    <a-cylinder position="-0.395 -0.06 0.06" radius="0.007" height="0.265" color="#111827"></a-cylinder>
+                    <a-plane position="0.19 -0.145 0.07" width="0.25" height="0.055" color="#111827" opacity="0.92"></a-plane>
+                    <a-text value="Row 12 to - Rail" position="0.19 -0.145 0.075" align="center" color="#ffffff" width="0.56"></a-text>
+                  </a-entity>
+                </a-entity>
+
+                <!-- Animated Placement Arrows -->
+                <a-entity
+                  id="ar-arrow-led"
+                  visible="false"
+                  position="0.04 0.16 0.11"
+                  animation="property: position; from: 0.04 0.19 0.11; to: 0.04 0.13 0.11; dur: 900; dir: alternate; loop: true; easing: easeInOutSine"
+                >
+                  <a-cone position="0 0 0" radius-bottom="0.022" radius-top="0" height="0.045" rotation="0 0 180" color="#2563eb"></a-cone>
+                  <a-cylinder position="0 0.04 0" radius="0.008" height="0.04" color="#2563eb"></a-cylinder>
+                </a-entity>
+                <a-entity
+                  id="ar-arrow-resistor"
+                  visible="false"
+                  position="-0.14 0.16 0.11"
+                  animation="property: position; from: -0.14 0.19 0.11; to: -0.14 0.13 0.11; dur: 900; dir: alternate; loop: true; easing: easeInOutSine"
+                >
+                  <a-cone position="0 0 0" radius-bottom="0.022" radius-top="0" height="0.045" rotation="0 0 180" color="#d97706"></a-cone>
+                  <a-cylinder position="0 0.04 0" radius="0.008" height="0.04" color="#d97706"></a-cylinder>
+                </a-entity>
+
+                <!-- Closed-Loop Current Flow Indicators (Stage 7 / Lesson 6 when LED is ON) -->
+                <a-entity id="ar-circuit-flow" visible="false">
+                  <a-sphere
+                    radius="0.013"
+                    color="#facc15"
+                    position="-0.21 0.032 0.07"
+                    animation="property: position; from: -0.21 0.032 0.07; to: 0.06 -0.01 0.07; dur: 1400; loop: true; easing: linear"
+                  ></a-sphere>
+                  <a-sphere
+                    radius="0.013"
+                    color="#38bdf8"
+                    position="0.06 -0.192 0.07"
+                    animation="property: position; from: 0.06 -0.192 0.07; to: -0.395 -0.192 0.07; dur: 1400; loop: true; easing: linear"
+                  ></a-sphere>
+                </a-entity>
+              </a-entity>
+            </a-scene>
+          </template>
+        </div>
+      </section>
+
+      <!-- 3B. 2D Animated Video Tutorial Player (Mode B) -->
+      <section id="video-section" class="card video-section" aria-labelledby="video-heading" hidden>
+        <div class="section-header-row">
+          <h2 id="video-heading">2D Video Tutorial</h2>
+          <span class="status-pill" id="video-status-pill">Ready</span>
+        </div>
+
+        <p class="ar-description">
+          Watch the animated 2D circuit tutorial with synchronized captions and timeline controls.
+        </p>
+
+        <!-- Animated 2D Video Viewport -->
+        <div id="video-viewport" class="video-viewport" role="region" aria-label="2D animated circuit tutorial player">
+          <div id="video-stage" class="video-stage">
+            <!-- Populated dynamically by js/video-tutorial.js -->
+          </div>
+          <div id="video-completion-banner" class="video-completion-banner" hidden>
+            <h3>2D Video Tutorial Complete</h3>
+            <p>You have finished all six circuit assembly lessons in 2D Video mode.</p>
+            <button type="button" id="video-replay-all-btn" class="btn btn-primary btn-sm">
+              Watch Again from Lesson 1
+            </button>
+          </div>
+        </div>
+
+        <!-- Synchronized Captions -->
+        <div id="video-caption-box" class="video-caption-box" aria-live="polite">
+          <span id="video-step-tag" class="video-step-tag">Intro</span>
+          <p id="video-caption-text" class="video-caption-text">
+            Press Play or Start Learning to begin Lesson 1 of the 2D animated tutorial.
+          </p>
+        </div>
+
+        <!-- Timeline Scrubber & Time Display -->
+        <div class="video-timeline">
+          <div class="video-time-row">
+            <span id="video-current-time" class="video-time">0:00</span>
+            <span id="video-lesson-label" class="video-lesson-label">Lesson 1 of 6</span>
+            <span id="video-total-duration" class="video-time">0:18</span>
+          </div>
+          <input
+            type="range"
+            id="video-seek-bar"
+            class="video-seek-bar"
+            min="0"
+            max="18"
+            step="0.1"
+            value="0"
+            aria-label="Tutorial timeline progress"
+          >
+        </div>
+
+        <!-- Playback & Lesson Controls -->
+        <div class="video-controls" aria-label="2D tutorial playback controls">
+          <button type="button" id="video-play-btn" class="btn btn-primary">
+            Play
+          </button>
+          <button type="button" id="video-restart-btn" class="btn btn-secondary">
+            Restart
+          </button>
+          <button type="button" id="video-prev-btn" class="btn btn-outline btn-sm" disabled>
+            &larr; Prev Lesson
+          </button>
+          <button type="button" id="video-next-btn" class="btn btn-outline btn-sm">
+            Next Lesson &rarr;
+          </button>
+        </div>
+
+        <!-- Quick Lesson Selection inside Player -->
+        <div class="video-lesson-bar">
+          <span class="video-lesson-bar-label">Select Lesson:</span>
+          <div id="video-lesson-pills" class="video-lesson-pills" role="group" aria-label="2D tutorial lesson selection">
+            <button type="button" class="video-lesson-pill" data-lesson="1">1</button>
+            <button type="button" class="video-lesson-pill" data-lesson="2">2</button>
+            <button type="button" class="video-lesson-pill" data-lesson="3">3</button>
+            <button type="button" class="video-lesson-pill" data-lesson="4">4</button>
+            <button type="button" class="video-lesson-pill" data-lesson="5">5</button>
+            <button type="button" class="video-lesson-pill" data-lesson="6">6</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Instructions Section & Navigation Controls -->
+      <section id="instructions-section" class="card instructions-section" aria-labelledby="lesson-title">
+        <div class="section-header-row">
+          <span id="lesson-badge" class="lesson-badge">Introduction</span>
+          <span id="lesson-counter" class="lesson-counter">Not Started</span>
+        </div>
+
+        <h2 id="lesson-title" class="lesson-title" tabindex="-1">
+          Welcome to Basic Electronic Circuit Assembly
+        </h2>
+
+        <div id="lesson-body" class="lesson-body" aria-live="polite">
+          <!-- Initial view before Start Learning is pressed; replaced dynamically by js/app.js -->
+          <p class="lesson-summary">
+            In this module, you will learn six core steps to safely build and test a basic LED circuit using a breadboard, resistor, jumper wires, and a low-voltage DC power source.
+          </p>
+          <div class="info-box">
+            <h3>How to Use This Guide</h3>
+            <ul class="instruction-list">
+              <li>Press <strong>Start Learning</strong> to open Lesson 1.</li>
+              <li>Read each instruction carefully before placing components.</li>
+              <li>Use <strong>Previous</strong> and <strong>Next</strong> to move between lessons.</li>
+              <li>Use <strong>Reset Learning</strong> at any time to start over from the beginning.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Lesson Navigation Controls -->
+        <div class="lesson-controls" aria-label="Lesson navigation controls">
+          <div class="nav-btn-group">
+            <button type="button" id="prev-btn" class="btn btn-outline" disabled>
+              &larr; Previous
+            </button>
+            <button type="button" id="next-btn" class="btn btn-primary" disabled>
+              Next &rarr;
+            </button>
+          </div>
+          <button type="button" id="reset-btn" class="btn btn-secondary">
+            Reset Learning
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>AR Circuit Learning</strong> — HCI University Research Project (AR &amp; 2D Video Learning System)
+      </p>
+      <p class="footer-note">
+        Designed for safe, low-voltage DC educational exercises only.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts loaded in order with defer so they work both via file:// and HTTP/GitHub Pages -->
+  <script src="js/lessons.js" defer></script>
+  <script src="js/video-tutorial.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
